@@ -98,10 +98,11 @@
     adults), armbands, nose plugs, ear plugs, we DO NOT sell towels, swimsuits, shampoo,
     etc.&nbsp;</p>
 - question: Can I bring my baby to the pool?
-  answer: <p>Yes, you can bring your baby to the pool, but they may need to wear a
-    swim nappy if not toilet trained. Always follow the facility&rsquo;s age, safety,
-    and supervision guidelines.&nbsp;You must always hold them or have an appropriate
-    floatation device. &nbsp;</p>
+  answer: <p>Yes, babies are welcome at public swims once they have had their baby
+    jabs and check-up. They may need to wear a swim nappy if not toilet trained.
+    Always follow the facility&rsquo;s age, safety, and supervision guidelines.&nbsp;You
+    must always hold them or have an appropriate floatation device. &nbsp;</p><p>We
+    don&rsquo;t run baby or toddler classes; lessons start at age 4.</p>
 - question: What is a Public Swim?
   answer: <p>Public Swim &mdash; an open swim session suitable for families and leisure
     swimmers, and those practising swimming up to being able to swim lengths continuously
@@ -130,6 +131,10 @@
   answer: <p>The next step up from Coached Lanes. Suits 18+, competent swimmers capable
     of a structured training session, those progressing from coached sessions, ex-competitive
     swimmers, triathletes, open water swimmers, or those training for an event &euro;7:25&nbsp;</p>
+    <p>Masters is open to any adult at an advanced lane swimming level &mdash; it is
+    not a club. It is a coached session, and swimmers work off a swim set. Some of
+    those who attend are part of the Templeogue Swim Club masters; please contact
+    the club directly for information about it.</p>
 - question: Do you do Water safety training?
   answer: "<p>Water safety classes are run by a Water Safey Ireland instructors. They\
     \ usually take place on a Sat evening from 7-8:30pm and are&nbsp; for competent\
@@ -357,3 +362,58 @@
 - question: Can I get a refund?
   answer: <p>Please contact reception to discuss a refund &mdash; email <a href="mailto:swimming@tcsp.ie">swimming@tcsp.ie</a>
     or call <strong>01 490 1711</strong>.</p>
+- question: Do you have membership or a monthly pass?
+  answer: '<p>No &mdash; we don''t have membership, monthly passes or subscriptions. It is
+    a pay-as-you-go system only: you book and pay for each swim, and the price is shown with
+    each session.</p>'
+- question: What is OAP?
+  answer: <p>OAP Swim is a slower-paced, social session for older swimmers. The guideline
+    age is <strong>60</strong>, but other adults are welcome to come along with seniors.</p><p>It
+    isn't suitable for younger adults looking for a swim session &mdash; for that, try a public
+    swim or a lane swim.</p>
+- question: Can I change my lesson day, time or class after booking?
+  answer: '<p>Yes &mdash; please contact reception: call <strong>01 490 1711</strong> or email
+    <a href="mailto:swimming@tcsp.ie">swimming@tcsp.ie</a>. If there is space we will move
+    you straight away.</p><p>If not, you can add yourself to the <strong>transfer waiting
+    list</strong> from your Swimling Dashboard by choosing <strong>Join List</strong>. We
+    look at transfers once rebooking has closed.</p>'
+- question: Can I change the date of my public swim booking?
+  answer: '<p>Yes &mdash; to move a public swim to another date, please contact reception:
+    call <strong>01 490 1711</strong> or email <a href="mailto:swimming@tcsp.ie">swimming@tcsp.ie</a>.</p>'
+- question: How big is the pool? Is it 50 metres?
+  answer: <p>The pool is <strong>25 metres</strong> long with <strong>5 lanes</strong>. It
+    has two shallow ends (3&#39; and 3&#39; 3&quot;) and a deeper middle section (6&#39; 6&quot;).</p>
+- question: Are there diving blocks? Can I dive in?
+  answer: <p>No. There are no diving blocks, and diving is not allowed because both ends of
+    the pool are shallow.</p>
+- question: When is the pool busy, and when is it quiet?
+  answer: <p>Numbers vary from session to session. <strong>Morning lanes</strong> and <strong>weekend
+    public swims</strong> tend to be busy; <strong>midweek evenings</strong> tend to be quieter.
+    Each session shows how many places are left when you book.</p>
+- question: Do you have baby or toddler swimming classes?
+  answer: <p>No, we don't run baby or toddler classes. Children must be <strong>4 years old</strong>
+    to join lessons.</p><p>Babies are welcome at public swims once they have had their baby
+    jabs and check-up.</p>
+- question: Is there a swimming club or team I can join?
+  answer: <p>For a swimming club, please contact <strong>Templeogue Swim Club</strong> directly.
+    Our own <strong>Masters</strong> sessions are open to any adult at an advanced lane swimming
+    level &mdash; it's a coached session, not a club.</p>
+- question: How do I know if my child is ready for lessons? What if they won't get in the
+    water?
+  answer: '<p>Children can begin lessons from age 4, although some children of that age may
+    not be ready yet.</p><p>We recommend bringing your child to the pool before they start
+    lessons: they should be happy in the water in armbands <strong>without being held</strong>
+    before joining a class.</p>'
+- question: Do parents get in the water during lessons? Can I watch?
+  answer: <p>Parents don't get in the water during classes. There is a <strong>spectator area</strong>
+    where you can watch.</p>
+- question: Which adult swimming class is right for me?
+  answer: <ul><li><strong>Adult Beginners / Improvers</strong> lessons are for all levels,
+    from complete beginners up to swimming a number of lengths consistently.</li><li><strong>Adults
+    &amp; Teens / Coached Lanes 13+</strong> is for adults who have progressed from the Beginners
+    / Improvers lessons, or who can already swim lengths with reasonable technique and want
+    to improve their technique and fitness.</li></ul>
+- question: Is there a subscription, or do I pay per swim?
+  answer: '<p>No &mdash; we don''t have membership, monthly passes or subscriptions. It is
+    a pay-as-you-go system only: you book and pay for each swim, and the price is shown with
+    each session.</p>'

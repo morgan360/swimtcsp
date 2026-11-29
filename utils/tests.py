@@ -184,6 +184,16 @@ class BookingPauseTests(TestCase):
         self.assertEqual(summary['next']['id'], 'PA')
         self.assertEqual(summary['next']['starts'], info_fmt(term.pause_date))
 
+    def test_rebooking_runs_until_the_pause_not_public_booking(self):
+        term = self.term(pause_date=self.today + timedelta(days=1))
+        summary = self.info_for(term)['phase_summary']
+        self.assertEqual(summary['current']['until'], info_fmt(term.pause_date))
+
+    def test_rebooking_runs_until_public_booking_when_there_is_no_pause(self):
+        term = self.term(pause_date=None)
+        summary = self.info_for(term)['phase_summary']
+        self.assertEqual(summary['current']['until'], info_fmt(term.booking_date))
+
     def test_rebooking_still_announces_open_booking_when_there_is_no_pause(self):
         term = self.term(pause_date=None)
         summary = self.info_for(term)['phase_summary']

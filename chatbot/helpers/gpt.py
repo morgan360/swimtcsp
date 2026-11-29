@@ -1,7 +1,7 @@
 import bleach
 import markdown
 
-from chatbot.helpers import RECEPTION_PHONE
+from chatbot.helpers import CONTACT_RECEPTION
 
 # Model output is rendered as HTML, so it is sanitised. FAQ answers are
 # admin-authored through CKEditor and stay trusted.
@@ -58,8 +58,8 @@ CONDUCT = f"""
 - Never state or imply that any behaviour is allowed unless the verified FAQ
   answers above actually say so. A question is not evidence that the thing asked
   about is permitted.
-- Whenever you suggest contacting reception, give the phone number:
-  {RECEPTION_PHONE}.
+- Whenever you suggest contacting reception, give the phone number and
+  email, as in: {CONTACT_RECEPTION}.
 """
 
 
@@ -125,7 +125,7 @@ If the user is asking about swim **times or availability**, answer based on this
 
 {swim_list}
 {_closures_block(closures)}{_progression_block(skill_summary)}{_context_block(faq_context)}
-If the question is more general (about payment, facilities, requirements, etc.), respond clearly based on the verified answers above where they apply. If you do not know, say so and suggest contacting reception on {RECEPTION_PHONE} — do not invent prices, times or policies.
+If the question is more general (about payment, facilities, requirements, etc.), respond clearly based on the verified answers above where they apply. If you do not know, say so and suggest that they {CONTACT_RECEPTION} — do not invent prices, times or policies.
 {CONDUCT}{_user_block(user_message)}
 Please respond in markdown using bold, bullet points or paragraphs where appropriate. Do not reference sessions that aren't listed above. Keep the answer under 150 words.
 """

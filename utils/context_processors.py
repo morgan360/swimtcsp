@@ -83,7 +83,10 @@ def get_term_info(request: HttpRequest) -> Dict[str, str]:
     )
     # Add these after computing active_modes and current_phase_id
     current_phase_label = PHASE_DETAILS.get(current_phase_id, {}).get('label', 'Unknown')
+    # Rebooking ends at the pause when there is one, not at public booking; the
+    # banner said "Rebooking until 10 Dec" while rebooking closed on 7 Dec.
     current_phase_end = (
+        pause_date_fmt if current_phase_id == 'RB' and pause_date else
         booking_date_fmt if current_phase_id in ['BK', 'RB', 'PA'] else end_date
     )
 

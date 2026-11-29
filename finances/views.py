@@ -983,18 +983,22 @@ RECENT_UNHELPFUL = 5
 
 
 def _chat_ratings(chats, today):
-    """Visitors' thumbs up and down over the last CHAT_RATING_DAYS, or None if none.
+    """Visitors' thumbs up and down, or None if no answer has ever been rated.
 
-    Split by where the answer came from, since a poor FAQ answer is fixed by
-    editing the FAQ and a poor AI answer usually by adding one.
+    The breakdown covers the last CHAT_RATING_DAYS, split by where the answer
+    came from, since a poor FAQ answer is fixed by editing the FAQ and a poor AI
+    answer usually by adding one. 'lifetime' is the running total since ratings
+    began, so the card still shows something in a quiet month.
     """
     from chatbot.helpers.gpt import render_model_markdown
     from chatbot.models import ChatbotQuery
 
-    since = make_aware(datetime.datetime.combine(today - timedelta(days=CHAT_RATING_DAYS - 1), datetime.time.min))
-    rated = chats.filter(rating__isnull=False, rated_at__gte=since)
-    if not rated.exists():
+    ever_rated = chats.filter(rating__isnull=False)
+    first_rated = ever_rated.order_by('rated_at').values_list('rated_at', flat=True).first()
+    if first_rated is None:
         return None
+    since = make_aware(datetime.datetime.combine(today - timedelta(days=CHAT_RATING_DAYS - 1), datetime.time.min))
+    rated = ever_rated.filter(rated_at__gte=since)
 
     def counts(qs):
         helpful = qs.filter(rating=ChatbotQuery.HELPFUL).count()
@@ -1006,6 +1010,8 @@ def _chat_ratings(chats, today):
     unhelpful = rated.filter(rating=ChatbotQuery.UNHELPFUL).order_by('-rated_at')[:RECENT_UNHELPFUL]
     return {
         'days': CHAT_RATING_DAYS,
+        'lifetime': counts(ever_rated),
+        'lifetime_since': first_rated,
         'all': counts(rated),
         'faq': counts(rated.filter(response_type__in=['FAQ', 'FAQ_HEDGED'])),
         'ai': counts(rated.filter(response_type='GPT')),

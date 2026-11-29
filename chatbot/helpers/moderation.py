@@ -44,6 +44,7 @@ import re
 from django.conf import settings
 
 from chatbot.helpers import client
+from chatbot.helpers import CONTACT_RECEPTION
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +57,7 @@ CATEGORIES = frozenset(
 REFUSAL = (
     "I can only help with questions about swimming at the pool — sessions, "
     "lessons, prices, booking and facilities. If you need to talk to someone, "
-    "please contact reception."
+    f"please {CONTACT_RECEPTION}."
 )
 
 # The hard part here is not catching "can I assault someone in the shower". It

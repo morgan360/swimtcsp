@@ -12,6 +12,7 @@ from django.conf import settings
 from openai import OpenAI
 
 from chatbot.helpers import budget
+from chatbot.helpers import CONTACT_RECEPTION
 
 logger = logging.getLogger(__name__)
 
@@ -23,8 +24,8 @@ _client = None
 LEGACY_PARAM_MODELS = {"gpt-4o", "gpt-4o-mini", "gpt-4", "gpt-4-turbo"}
 
 FRIENDLY_ERROR = (
-    "Sorry — I can't answer right now. Please try again in a few minutes, or "
-    "contact reception if it's urgent."
+    f"Sorry — I can't answer right now. Please try again in a few minutes, or "
+    f"{CONTACT_RECEPTION} if it's urgent."
 )
 
 

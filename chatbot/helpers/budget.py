@@ -24,6 +24,7 @@ import logging
 
 from django.conf import settings
 from django.core.cache import cache
+from chatbot.helpers import CONTACT_RECEPTION
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +36,7 @@ DAILY_KEY = "chatbot:budget:model:day"
 
 BUDGET_SPENT = (
     "Sorry — I can only answer from our list of common questions just now. "
-    "Please try again later, or contact reception if it's urgent."
+    f"Please try again later, or {CONTACT_RECEPTION} if it's urgent."
 )
 
 

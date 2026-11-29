@@ -1,4 +1,5 @@
 import logging
+from datetime import timedelta
 
 from lessons.models import Product
 
@@ -42,6 +43,64 @@ def format_booking_phase():
             f"- Next stage: **{following['label']}**"
             + (f", opening **{following['starts']}**" if following.get("starts") else "")
         )
+    return "\n".join(lines)
+
+
+def _day(d):
+    return d.strftime("%d %b %Y")
+
+
+def format_term_dates(current_term, next_term):
+    """The lesson term dates, labelled with the term each one is for.
+
+    A term's rebooking, pause and booking dates are when booking for the term
+    *after* it opens: term 61 (Oct-Dec) holds the dates for booking January.
+    The bot used to get them headed "Current lesson term", so it told parents
+    booking for a term opened when that term was almost over; and it got the
+    next term's own dates as "Next lesson term", which are really for the term
+    after that. Only the current term's dates are about booking anything a
+    customer can book now, so the next term's are left out.
+
+    The steps follow how the cart picks a term (shopping_cart.views): before
+    rebooking, bookings are for the current term; during rebooking and the
+    pause, swimmers already in a class this term rebook into the next one;
+    from public booking, everyone books the next term.
+    """
+    if not current_term:
+        if next_term and next_term.start_date and next_term.end_date:
+            return (f"Next lesson term: {_day(next_term.start_date)} to {_day(next_term.end_date)}. "
+                    "There is no lesson term running today.")
+        return ""
+
+    lines = []
+    if current_term.start_date and current_term.end_date:
+        lines.append(f"Current lesson term: {_day(current_term.start_date)} to {_day(current_term.end_date)}.")
+    if current_term.assessment_date:
+        lines.append(f"- Swimmer assessments in this term: {_day(current_term.assessment_date)}")
+
+    rebooking, pause, booking = current_term.rebooking_date, current_term.pause_date, current_term.booking_date
+    if not (rebooking or booking):
+        lines.append("Booking dates for the next term have not been set yet.")
+        return "\n".join(lines)
+
+    if next_term and next_term.start_date and next_term.end_date:
+        heading = f"Booking for the NEXT lesson term ({_day(next_term.start_date)} to {_day(next_term.end_date)})"
+    else:
+        heading = "Booking for the NEXT lesson term"
+    lines.append(f"\n{heading}. These dates are for booking the next term, not the current one:")
+    if rebooking:
+        lines.append(f"- Until {_day(rebooking)}: lessons booked are for the current term.")
+        ends = pause or booking
+        until = f" to {_day(ends - timedelta(days=1))}" if ends else ""
+        lines.append(f"- Rebooking, {_day(rebooking)}{until}: swimmers already in a class this term "
+                     "rebook their place for the next term from the Swimling Dashboard. "
+                     "New swimmers cannot book the next term yet.")
+    if pause and booking:
+        lines.append(f"- Booking paused, {_day(pause)} to {_day(booking - timedelta(days=1))}: "
+                     "online lesson booking is closed while classes are arranged.")
+    if booking:
+        lines.append(f"- Public booking, from {_day(booking)}: anyone, including new swimmers, "
+                     "can book the next term.")
     return "\n".join(lines)
 
 

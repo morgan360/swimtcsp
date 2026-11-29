@@ -20,6 +20,7 @@ from .helpers.gpt import (
 )
 from .helpers.lesson import (
     format_booking_phase,
+    format_term_dates,
     format_lesson_summary,
     get_active_lessons,
 )
@@ -210,26 +211,11 @@ def public_swim_chat(request):
         # naming the wrong day for the first hour of every summer morning.
         now_local = timezone.localtime()
 
-        def format_term_info(term, label):
-            if not term:
-                return f"{label}: No data available."
-            return (
-                f"{label} runs from {term.start_date.strftime('%d %b %Y')} to {term.end_date.strftime('%d %b %Y')}.\n"
-                f"- Rebooking opens: {term.rebooking_date.strftime('%d %b %Y') if term.rebooking_date else 'TBA'}\n"
-                f"- Public booking opens: {term.booking_date.strftime('%d %b %Y') if term.booking_date else 'TBA'}\n"
-                f"- Assessments: {term.assessment_date.strftime('%d %b %Y') if term.assessment_date else 'TBA'}"
-            )
-
         lesson_term_info = ""
         booking_phase = format_booking_phase()
         if booking_phase:
             lesson_term_info += booking_phase + "\n\n"
-        current_term = Term.get_current_term()
-        next_term = Term.get_next_term()
-        if current_term:
-            lesson_term_info += format_term_info(current_term, "Current lesson term") + "\n\n"
-        if next_term:
-            lesson_term_info += format_term_info(next_term, "Next lesson term")
+        lesson_term_info += format_term_dates(Term.get_current_term(), Term.get_next_term())
         lesson_summary = format_lesson_summary(get_active_lessons())
         if lesson_summary:
             lesson_term_info += f"\n\nLessons by level, with prices:\n{lesson_summary}"

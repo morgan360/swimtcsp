@@ -259,6 +259,52 @@ class BookingPhaseTests(TestCase):
             self.assertEqual(lesson.format_booking_phase(), "")
 
 
+class TermDatesTests(TestCase):
+    """A term's booking dates are for booking the term after it, and say so."""
+
+    def term(self, **dates):
+        from datetime import date
+        return SimpleNamespace(**{"start_date": None, "end_date": None, "rebooking_date": None,
+                                  "pause_date": None, "booking_date": None, "assessment_date": None,
+                                  **{k: date.fromisoformat(v) for k, v in dates.items()}})
+
+    def test_booking_dates_are_labelled_for_the_next_term(self):
+        from chatbot.helpers.lesson import format_term_dates
+        current = self.term(start_date="2026-10-05", end_date="2026-12-23", assessment_date="2026-11-23",
+                            rebooking_date="2026-11-16", pause_date="2026-12-07", booking_date="2026-12-10")
+        following = self.term(start_date="2027-01-01", end_date="2027-03-31",
+                              rebooking_date="2027-02-15", booking_date="2027-03-11")
+        text = format_term_dates(current, following)
+        self.assertIn("Current lesson term: 05 Oct 2026 to 23 Dec 2026.", text)
+        self.assertIn("assessments in this term: 23 Nov 2026", text)
+        self.assertIn("Booking for the NEXT lesson term (01 Jan 2027 to 31 Mar 2027)", text)
+        self.assertIn("Rebooking, 16 Nov 2026 to 06 Dec 2026", text)
+        self.assertIn("Booking paused, 07 Dec 2026 to 09 Dec 2026", text)
+        self.assertIn("Public booking, from 10 Dec 2026", text)
+        # The next term's own dates are for the term after it, so they stay out.
+        self.assertNotIn("15 Feb 2027", text)
+        self.assertNotIn("11 Mar 2027", text)
+
+    def test_without_a_pause_rebooking_runs_to_public_booking(self):
+        from chatbot.helpers.lesson import format_term_dates
+        current = self.term(start_date="2026-07-01", end_date="2026-10-04",
+                            rebooking_date="2026-09-22", booking_date="2026-10-02")
+        text = format_term_dates(current, None)
+        self.assertIn("Rebooking, 22 Sep 2026 to 01 Oct 2026", text)
+        self.assertNotIn("paused", text)
+
+    def test_unset_booking_dates_are_said_plainly(self):
+        from chatbot.helpers.lesson import format_term_dates
+        text = format_term_dates(self.term(start_date="2026-10-05", end_date="2026-12-23"), None)
+        self.assertIn("have not been set yet", text)
+
+    def test_between_terms(self):
+        from chatbot.helpers.lesson import format_term_dates
+        following = self.term(start_date="2027-01-01", end_date="2027-03-31")
+        self.assertIn("no lesson term running today", format_term_dates(None, following))
+        self.assertEqual(format_term_dates(None, None), "")
+
+
 class ThresholdCheckTests(TestCase):
     """The thresholds are only meaningful in a strict order.
 

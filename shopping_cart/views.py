@@ -27,6 +27,8 @@ from coupons.models import Coupon
 from coupons.services import CouponService, compute_cart_totals, MAX_COUPONS_PER_ORDER
 from django.core.exceptions import ValidationError
 import logging
+from datetime import timedelta
+from django.utils import timezone
 
 
 COUPON_CODES_SESSION_KEY = 'coupon_codes'
@@ -341,10 +343,46 @@ def payment_canceled(request):
 
 
 
+PENDING_ORDER_REF_SESSION_KEY = 'pending_order_ref'
+PENDING_ORDER_RESUME_WINDOW = timedelta(minutes=30)
+
+
+def _resume_pending_order(request):
+    """A redirect back to the payment page for the order this checkout just
+    created, or None.
+
+    The first click on "Proceed to Payment" creates the order and empties the
+    cart. A second click (or a reload, or the back button) used to arrive at an
+    empty cart and get a bare 400 "No items in cart." page instead of the
+    payment page, and the first request's redirect was lost with it. 19 of
+    those on 23-24 Nov 2026; one customer gave up and never booked.
+    """
+    order_ref = request.session.get(PENDING_ORDER_REF_SESSION_KEY)
+    if not order_ref:
+        return None
+    from boipa.utils import order_for_reference
+    order = order_for_reference(order_ref)
+    if (order is None or order.paid or order.user_id != request.user.id
+            or not order.amount or order.amount <= 0
+            or order.created < timezone.now() - PENDING_ORDER_RESUME_WINDOW):
+        request.session.pop(PENDING_ORDER_REF_SESSION_KEY, None)
+        return None
+    logger.info(f"[Checkout] Repeat submit with empty cart; resuming {order_ref} for user {request.user.id}")
+    return redirect('boipa:initiate_payment_session', order_ref=order_ref, total_price=str(order.amount))
+
+
 @login_required
 def payment_process(request):
     if 'cart' not in request.session or not request.session['cart']:
-        return HttpResponse("No items in cart.", status=400)
+        resume = _resume_pending_order(request)
+        if resume is not None:
+            return resume
+        messages.info(
+            request,
+            "Your cart is empty. If you have just paid, your booking is on your "
+            "dashboard and a confirmation email is on its way.",
+        )
+        return redirect('shopping_cart:cart_detail')
 
     cart = Cart(request)
     cart_type = request.session.get(f"{settings.CART_SESSION_ID}_type", None)
@@ -385,7 +423,10 @@ def payment_process(request):
             messages.error(request, str(exc))
             return redirect('shopping_cart:cart_detail')
     else:
-        return HttpResponse("Invalid product type in cart.", status=400)
+        logger.warning(f"[Checkout] Cart with unknown type {cart_type!r} for user {request.user.id}")
+        messages.error(request, "Something went wrong with your cart. Please add your classes again.")
+        cart.clear()
+        return redirect('shopping_cart:cart_detail')
 
     # Step 2: Handle any applied coupons from the session
     subtotal = total_price
@@ -465,6 +506,7 @@ def payment_process(request):
     cart.clear()
     request.session['order_id'] = order.id
     order_ref = f"{cart_type}_{order.id}"
+    request.session[PENDING_ORDER_REF_SESSION_KEY] = order_ref
 
     # Step 4: Check if payment is needed or if order is fully covered by coupon
     if total_price > 0:

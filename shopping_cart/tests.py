@@ -339,3 +339,66 @@ class DoubleBookingTests(TestCase):
                                                args=[f"lesson_{order.id}", "100.00"]))
         make.assert_called_once()
         self.assertEqual(response.status_code, 302)
+
+
+class RepeatCheckoutTests(TestCase):
+    """A double-click on "Proceed to Payment" sent 19 customers to a bare 400
+    "No items in cart." page on 23-24 Nov 2026 instead of the payment page."""
+
+    setUp = CartCouponPanelTests.setUp
+    _seed_cart = CartCouponPanelTests._seed_cart
+
+    def _pending(self, **kwargs):
+        from lessons_orders.models import Order
+        order = Order.objects.create(user=self.user, amount=Decimal("100.00"), paid=False, **kwargs)
+        session = self.client.session
+        session["cart"] = {}
+        session["pending_order_ref"] = f"lesson_{order.id}"
+        session.save()
+        return order
+
+    def test_second_click_goes_on_to_payment_for_the_order_just_made(self):
+        order = self._pending()
+        response = self.client.post(reverse("shopping_cart:payment_process"))
+        self.assertRedirects(
+            response,
+            reverse("boipa:initiate_payment_session", args=[f"lesson_{order.id}", "100.00"]),
+            fetch_redirect_response=False,
+        )
+
+    def test_empty_cart_with_nothing_pending_goes_back_to_the_cart(self):
+        session = self.client.session
+        session["cart"] = {}
+        session.save()
+        response = self.client.post(reverse("shopping_cart:payment_process"), follow=True)
+        self.assertRedirects(response, reverse("shopping_cart:cart_detail"))
+        self.assertContains(response, "Your cart is empty")
+
+    def test_a_paid_order_is_not_resumed(self):
+        order = self._pending()
+        order.paid = True
+        order.save()
+        response = self.client.post(reverse("shopping_cart:payment_process"))
+        self.assertRedirects(response, reverse("shopping_cart:cart_detail"), fetch_redirect_response=False)
+
+    def test_an_old_order_is_not_resumed(self):
+        from lessons_orders.models import Order
+        order = self._pending()
+        Order.objects.filter(id=order.id).update(created=timezone.now() - timedelta(hours=2))
+        response = self.client.post(reverse("shopping_cart:payment_process"))
+        self.assertRedirects(response, reverse("shopping_cart:cart_detail"), fetch_redirect_response=False)
+
+    def test_someone_elses_order_is_not_resumed(self):
+        other = User.objects.create_user(email="other@example.com", password="x")
+        order = self._pending()
+        order.user = other
+        order.save()
+        response = self.client.post(reverse("shopping_cart:payment_process"))
+        self.assertRedirects(response, reverse("shopping_cart:cart_detail"), fetch_redirect_response=False)
+
+    def test_checkout_remembers_the_order_it_made(self):
+        from lessons_orders.models import Order
+        self._seed_cart()
+        self.client.post(reverse("shopping_cart:payment_process"))
+        order = Order.objects.latest("id")
+        self.assertEqual(self.client.session["pending_order_ref"], f"lesson_{order.id}")

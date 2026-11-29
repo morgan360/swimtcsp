@@ -186,10 +186,12 @@
                         class="flex-1 sm:flex-none inline-flex items-center justify-center px-6 py-3 border border-gray-300 text-gray-700 bg-white hover:bg-gray-50 font-medium rounded-lg transition-colors duration-200">
                         <i class="fas fa-arrow-left mr-2"></i>Continue Shopping
                     </button>
-                    <form method="post" action="{% url 'shopping_cart:payment_process' %}" class="flex-1">
+                    {# One click only: a second submit used to land on an empty cart instead of the payment page. #}
+                    <form method="post" action="{% url 'shopping_cart:payment_process' %}" class="flex-1"
+                          onsubmit="if (this.dataset.sent) return false; this.dataset.sent = '1'; this.querySelector('button').disabled = true;">
                         {% csrf_token %}
-                        <button type="submit"
-                            class="w-full inline-flex items-center justify-center px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-medium rounded-lg hover:from-green-600 hover:to-emerald-600 transition-all duration-200 shadow-lg hover:shadow-xl">
+                        <button type="submit" id="proceed-to-payment"
+                            class="disabled:opacity-60 disabled:cursor-wait w-full inline-flex items-center justify-center px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-medium rounded-lg hover:from-green-600 hover:to-emerald-600 transition-all duration-200 shadow-lg hover:shadow-xl">
                             <i class="fas fa-credit-card mr-2"></i>Proceed to Payment
                         </button>
                     </form>
@@ -211,4 +213,18 @@
         {% endif %}
     </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Coming back to this page with the browser's back button can restore it with
+    // the Pay button still greyed out. Re-arm it.
+    window.addEventListener('pageshow', function () {
+        var button = document.getElementById('proceed-to-payment');
+        if (button) {
+            button.disabled = false;
+            delete button.form.dataset.sent;
+        }
+    });
+</script>
 {% endblock %}

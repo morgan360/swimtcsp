@@ -248,10 +248,15 @@
     {% endif %}
   </div>
   <div class="dash-card">
-    <h2>Answer ratings · last {{ chat_ratings.days|default:"30" }} days</h2>
+    <h2>Answer ratings</h2>
     {% if chat_ratings %}
     <p class="dash-hint">
-      <strong>👍 {{ chat_ratings.all.helpful }} · 👎 {{ chat_ratings.all.unhelpful }}</strong>
+      All time: <strong>👍 {{ chat_ratings.lifetime.helpful }} · 👎 {{ chat_ratings.lifetime.unhelpful }}</strong>
+      {% if chat_ratings.lifetime.pct is not None %}· {{ chat_ratings.lifetime.pct }}% helpful{% endif %}
+      · since {{ chat_ratings.lifetime_since|date:"j M Y" }}
+    </p>
+    <p class="dash-hint">
+      Last {{ chat_ratings.days }} days: <strong>👍 {{ chat_ratings.all.helpful }} · 👎 {{ chat_ratings.all.unhelpful }}</strong>
       {% if chat_ratings.all.pct is not None %}· {{ chat_ratings.all.pct }}% helpful{% endif %}
     </p>
     <ul class="dash-topics">

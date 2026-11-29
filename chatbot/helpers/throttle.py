@@ -25,6 +25,7 @@ import logging
 
 from django.conf import settings
 from django.core.cache import cache
+from chatbot.helpers import CONTACT_RECEPTION
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +33,7 @@ WINDOW_SECONDS = 60 * 60
 
 TOO_MANY_MESSAGES = (
     "You've sent a lot of messages in a short time. Please wait a little while "
-    "before asking again, or contact reception if it's urgent."
+    f"before asking again, or {CONTACT_RECEPTION} if it's urgent."
 )
 
 

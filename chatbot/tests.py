@@ -1089,3 +1089,19 @@ class OneChatbotTests(TestCase):
     def test_other_questions_do_not(self):
         prompt = self._ask("chatbot:public-swim-chat", "Do you have lockers")
         self.assertNotIn("Core Aquatic Skills", prompt)
+
+
+class ReceptionPhoneTests(TestCase):
+    """Whenever the bot sends someone to reception, it gives them the number."""
+
+    def test_canned_replies_give_the_number(self):
+        from chatbot.helpers import RECEPTION_PHONE
+        from chatbot.helpers.throttle import TOO_MANY_MESSAGES
+        for reply in (client.FRIENDLY_ERROR, budget.BUDGET_SPENT, TOO_MANY_MESSAGES, moderation.REFUSAL):
+            with self.subTest(reply=reply):
+                self.assertIn(f"reception on {RECEPTION_PHONE}", reply)
+
+    def test_model_is_told_to_give_the_number(self):
+        prompt = build_swim_prompt("Can I get a refund?", "", "Monday 1 December 2026")
+        self.assertIn("contacting reception on 01 490 1711", prompt)
+        self.assertIn("give the phone number:\n  01 490 1711", prompt)

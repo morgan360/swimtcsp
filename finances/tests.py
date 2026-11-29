@@ -1103,10 +1103,22 @@ class ChatRatingsDashboardTests(TestCase):
         response = self.client.get(reverse("finance:dashboard"))
         ratings = response.context["chat_ratings"]
         self.assertEqual(ratings["all"], {"helpful": 3, "unhelpful": 1, "pct": 75})
+        # The running total includes the complaint from before the 30 days.
+        self.assertEqual(ratings["lifetime"], {"helpful": 3, "unhelpful": 2, "pct": 60})
+        self.assertContains(response, "All time:")
         self.assertEqual(ratings["faq"], {"helpful": 1, "unhelpful": 1, "pct": 50})
         self.assertEqual(ratings["ai"], {"helpful": 2, "unhelpful": 0, "pct": 100})
         self.assertEqual([c["message"] for c in ratings["unhelpful"]], ["Is the pool 50 metres?"])
         self.assertContains(response, "Latest marked not helpful")
+
+    def test_lifetime_total_shows_in_a_quiet_month(self):
+        from chatbot.models import ChatbotQuery
+        ChatbotQuery.objects.filter(rating__isnull=False).update(rated_at=timezone.now() - timedelta(days=60))
+        self.client.force_login(self.manager)
+        response = self.client.get(reverse("finance:dashboard"))
+        ratings = response.context["chat_ratings"]
+        self.assertEqual(ratings["lifetime"], {"helpful": 3, "unhelpful": 2, "pct": 60})
+        self.assertEqual(ratings["all"], {"helpful": 0, "unhelpful": 0, "pct": None})
 
     def test_card_says_when_nothing_is_rated(self):
         from chatbot.models import ChatbotQuery

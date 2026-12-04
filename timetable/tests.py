@@ -64,6 +64,29 @@ class YearCalendarTests(TestCase):
         self.assertEqual(self.marks_on(year, date(2026, 12, 1)), ["rebooking"])
         self.assertEqual(self.marks_on(year, date(2026, 12, 8)), ["booking"])
 
+    def test_last_day_of_rebooking_is_the_day_before_the_pause(self):
+        self.term.pause_date = date(2026, 12, 5)
+        self.term.save()
+        year = self.build()
+        self.assertEqual(self.marks_on(year, date(2026, 12, 4)), ["rebooking-closes"])
+        item = next(k for k in year["key_dates"] if k["kind"] == "rebooking-closes")
+        self.assertEqual((item["when"], item["label"]),
+                         ("Fri 4 Dec", "Last day of rebooking for current members"))
+
+    def test_no_pause_no_separate_rebooking_close(self):
+        # Rebooking runs into general booking; the booking flag marks the change.
+        kinds = [k["kind"] for k in self.build()["key_dates"]]
+        self.assertNotIn("rebooking-closes", kinds)
+
+    def test_dashboard_strip_flags_the_rebooking_close(self):
+        from timetable.year import year_flags
+
+        self.term.pause_date = date(2026, 12, 5)
+        self.term.save()
+        december = next(s for s in year_flags(self.today)["slots"] if s["first"] == date(2026, 12, 1))
+        self.assertIn(("rebooking-closes", 4, "Rebook ends"),
+                      [(f["kind"], f["day"], f["text"]) for f in december["flags"]])
+
     def test_lessons_start_on_the_first_class_day_not_the_1st(self):
         # 1 Jan is a Thursday; the first lesson day is Monday 4 Jan.
         year = self.build()

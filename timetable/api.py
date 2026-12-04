@@ -3,6 +3,7 @@ from django.urls import reverse
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from lessons.models import Product
+from swims.prices import price_text
 from swims.models import PublicSwimProduct
 from .closures import closure_for, closures_between, closures_on
 from .today import booked_swimmers, places_left
@@ -41,7 +42,8 @@ def public_timetable(request):
         return Response({"error": "start must be a date, YYYY-MM-DD"}, status=400)
     end = start + timedelta(days=6)
 
-    products = PublicSwimProduct.objects.filter(available=True).select_related('category')
+    products = (PublicSwimProduct.objects.filter(available=True).select_related('category')
+                .prefetch_related('price_variants'))
     closures = closures_between(start, end)
     booked = booked_swimmers(start, end)
     events = []
@@ -60,6 +62,9 @@ def public_timetable(request):
                     "end": product.end_time.strftime('%H:%M'),
                     "closed": closure.title if closure else None,
                     "places_left": places_left(product, current_date, booked),
+                    # Shown without a login: the booking page, until Dec 2026 the
+                    # only place with prices, needs one.
+                    "prices": price_text(product.price_variants.all()),
                     # Swims are booked for the next occurrence of their weekday, which
                     # within this week is this date. Through book_swim, which counts it.
                     "book_url": reverse('timetable:book_swim', args=[product.id]) + '?via=timetable',

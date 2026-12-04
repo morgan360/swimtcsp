@@ -5902,6 +5902,10 @@ video {
     width: 66.666667%;
   }
 
+  .sm\:w-56 {
+    width: 14rem;
+  }
+
   .sm\:w-auto {
     width: auto;
   }

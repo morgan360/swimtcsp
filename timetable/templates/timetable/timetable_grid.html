@@ -154,6 +154,7 @@
                                     <span x-text="eventIcon(event.type, event.category)"></span>
                                     <span x-text="cleanTitle(event.title)"></span>
                                 </div>
+                                <div x-show="event.prices" class="text-sm text-gray-600 mt-0.5" x-text="event.prices"></div>
                                 <div class="flex flex-wrap gap-2 mt-1 text-xs">
                                     <span x-show="sessionState(event, selectedDay) === 'now'" class="px-2 py-0.5 rounded-full bg-blue-600 text-white font-semibold">On now</span>
                                     <span x-show="sessionState(event, selectedDay) === 'next'" class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">Next</span>
@@ -224,6 +225,22 @@
                     </button>
                 </div>
 
+
+                {% if swim_prices %}
+                <!-- Prices for everyone: until Dec 2026 they were only on the booking page, behind a login. -->
+                <div class="max-w-3xl mx-auto mb-6 bg-white/90 rounded-xl shadow-lg p-4 sm:p-6" id="swim-prices">
+                    <h3 class="text-lg font-bold text-blue-900 mb-1">Swim prices</h3>
+                    <p class="text-sm text-gray-600 mb-3">Per person, pay as you go &mdash; no membership needed.</p>
+                    <dl class="divide-y divide-gray-100">
+                        {% for row in swim_prices %}
+                        <div class="py-2 sm:flex sm:gap-4">
+                            <dt class="sm:w-56 shrink-0 font-semibold text-gray-800">{{ row.name }}</dt>
+                            <dd class="text-gray-700">{{ row.prices }}</dd>
+                        </div>
+                        {% endfor %}
+                    </dl>
+                </div>
+                {% endif %}
 
                 <div x-show="showWeek" x-transition>
                 <!-- Mobile View: Enhanced Card Layout -->

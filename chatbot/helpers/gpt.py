@@ -109,7 +109,21 @@ def _progression_block(skill_summary):
     return f"{TEACHING_PHILOSOPHY}\n🏊 Skill Structure by Core Aquatic Skill:\n{skill_summary}\n"
 
 
-def build_swim_prompt(user_message, swim_list, today_str, faq_context="", closures="", skill_summary=""):
+def _prices_block(swim_prices):
+    if not swim_prices:
+        return ""
+    return (
+        "\nPublic swim prices, per person, by kind of swim (these are what checkout "
+        "charges; pay as you go, no memberships or multi-packs). For a price question "
+        "that doesn't name a kind of swim, give the Public Swim prices and mention "
+        "that other sessions differ:\n"
+        f"{swim_prices}\n"
+        "Prices are also shown on the Timetable page (/timetable/grid/) without logging in.\n"
+    )
+
+
+def build_swim_prompt(user_message, swim_list, today_str, faq_context="", closures="", skill_summary="",
+                      swim_prices=""):
     return f"""
 You are a helpful assistant for a swimming pool website.
 
@@ -124,7 +138,7 @@ Today is {today_str}. The user may be asking about:
 If the user is asking about swim **times or availability**, answer based on this list of current swim sessions. It is ordered soonest first, and sessions that have already finished today have been removed — so if the user asks what is next, the answer is the first session of the type they asked about:
 
 {swim_list}
-{_closures_block(closures)}{_progression_block(skill_summary)}{_context_block(faq_context)}
+{_prices_block(swim_prices)}{_closures_block(closures)}{_progression_block(skill_summary)}{_context_block(faq_context)}
 If the question is more general (about payment, facilities, requirements, etc.), respond clearly based on the verified answers above where they apply. If you do not know, say so and suggest that they {CONTACT_RECEPTION} — do not invent prices, times or policies.
 {CONDUCT}{_user_block(user_message)}
 Please respond in markdown using bold, bullet points or paragraphs where appropriate. Do not reference sessions that aren't listed above. Keep the answer under 150 words.

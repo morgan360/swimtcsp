@@ -5,6 +5,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from swims.models import PublicSwimProduct
+from swims.prices import swim_price_list
 
 from .models import PageVisit
 from .visits import count_visit
@@ -15,6 +16,7 @@ def timetable_grid(request):
     count_visit(request, PageVisit.TIMETABLE)
     return render(request, "timetable/timetable_grid.html", {
         "year": year_calendar(timezone.localdate()),
+        "swim_prices": swim_price_list(),
     })
 
 

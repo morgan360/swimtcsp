@@ -1,4 +1,5 @@
 import json
+import re
 import logging
 
 from django.conf import settings
@@ -26,6 +27,7 @@ from .helpers.lesson import (
 )
 from .helpers import alerts, moderation
 from .helpers.swim import format_swim_list, get_available_swims
+from swims.prices import swim_price_list_text
 from timetable.closures import closures_text
 from .helpers.throttle import TOO_MANY_MESSAGES, is_rate_limited
 from security.services import CHAT_UNAVAILABLE, chat_is_blocked, note_chat_refusal
@@ -65,6 +67,12 @@ CLOSURE_KEYWORDS = (
 )
 LIVE_DATA_KEYWORDS += CLOSURE_KEYWORDS
 
+# Prices: the model is given the live price list, while stock FAQ answers either
+# carried prices that went stale (€6 adults when checkout charged €7) or matched
+# a price question to a booking answer with no price in it (Dec 2026). Whole
+# words, as "cost" is inside "costume".
+PRICE_PATTERN = re.compile(r"\b(price|prices|pricing|priced|cost|costs|how much|fee|fees|charge|charges)\b|€")
+
 
 # The skill tree renders to ~11 KB (roughly 3k tokens). It is the answer to
 # "why hasn't my child moved up", and noise for "how do I pay", so it is only
@@ -78,7 +86,8 @@ PROGRESSION_KEYWORDS = (
 
 
 def _needs_live_data(message):
-    return any(keyword in message for keyword in LIVE_DATA_KEYWORDS)
+    return (any(keyword in message for keyword in LIVE_DATA_KEYWORDS)
+            or bool(PRICE_PATTERN.search(message)))
 
 
 def _is_progression_question(message):
@@ -206,6 +215,7 @@ def public_swim_chat(request):
             return JsonResponse({"reply": html_reply, "id": query.id})
 
         swim_list = format_swim_list(get_available_swims())
+        swim_prices = swim_price_list_text()
         # localtime rather than now().date(): the UTC date is still on yesterday
         # between midnight and 1am Irish summer time, which would have the bot
         # naming the wrong day for the first hour of every summer morning.
@@ -234,6 +244,7 @@ def public_swim_chat(request):
             faq_context=faq_helper.format_context(result.context),
             closures=closures_text(now_local.date()),
             skill_summary=skill_summary,
+            swim_prices=swim_prices,
         )
         full_prompt = (
             f"You may find this lesson term info useful:\n\n{lesson_term_info}\n\n"
@@ -245,10 +256,11 @@ def public_swim_chat(request):
                 "role": "system",
                 "content": (
                     "You are SplashBot — a helpful assistant who answers questions about "
-                    "public swims and lessons.\nYou have access to lesson term dates, "
-                    "including rebooking, booking, and assessment dates, and to each "
-                    "lesson level's days, times and prices.\nUse this info to answer "
-                    "when customers can book, rebook, or plan lessons, and what lessons cost."
+                    "public swims and lessons.\nYou have the price of every kind of "
+                    "public swim, lesson term dates (rebooking, booking and assessment), "
+                    "and each lesson level's days, times and prices.\nA question about "
+                    "prices that does not mention lessons is about public swims: give "
+                    "the swim prices. Give lesson prices only when asked about lessons."
                 ),
             },
             {"role": "user", "content": full_prompt},

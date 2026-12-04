@@ -41,8 +41,8 @@
     the core aquatic skills confidently.
   lessons_only: true
 - question: Are family swims available?
-  answer: Yes, family swim sessions are listed under “Public Swims.” Prices vary by
-    group size.
+  answer: '<p>Yes, families come to the Public Swim sessions. You pay per person:
+    adults, children and students each have their own price, and under 3s swim free.</p><p>Prices are on the <a href="/timetable/grid/">Timetable</a> &mdash; no login needed &mdash; or ask me &lsquo;how much is a public swim?&rsquo;</p>'
 - question: Can I cancel or reschedule a booking?
   answer: <p>Please contact reception to arrange a cancellation or change &mdash;
     email <a href="mailto:swimming@tcsp.ie">swimming@tcsp.ie</a> or call <strong>01
@@ -54,12 +54,10 @@
   answer: Yes, swimming hats and goggles are available for purchase at reception.
     Just ask a staff member when you arrive.
 - question: Are there discounts for children, OAPs, or students?
-  answer: <p>Yes.</p><ul><li><strong>Students</strong> &euro;5 with valid ID.</li><li><strong>OAPs</strong>
-    &euro;3.50 at standard times. We also run a dedicated <strong>OAP Swim</strong>
-    session at <strong>&euro;3</strong>.</li><li><strong>Children</strong> &euro;4
-    at public swims.</li><li><strong>Infants under 3</strong> swim free when accompanied
-    by a responsible adult.</li></ul><p>Prices are shown with each session when you
-    book &mdash; just ask me and I'll tell you what's on.</p>
+  answer: '<p>Yes.</p><ul><li><strong>Children</strong>, <strong>students</strong>
+    (with valid ID) and <strong>OAPs</strong> pay less than adults at public swims.</li><li>We
+    also run a dedicated <strong>OAP Swim</strong> session at a lower price.</li><li><strong>Infants
+    under 3</strong> swim free when accompanied by a responsible adult.</li></ul><p>Prices are on the <a href="/timetable/grid/">Timetable</a> &mdash; no login needed &mdash; or ask me &lsquo;how much is a public swim?&rsquo;</p>'
 - question: Is there a sibling discount for lessons?
   answer: <p>Yes. Families with <strong>3 or more siblings</strong> booking a <strong>full
     term</strong> of lessons get a sibling discount when they rebook.</p><ul><li><strong>3
@@ -106,31 +104,28 @@
 - question: What is a Public Swim?
   answer: <p>Public Swim &mdash; an open swim session suitable for families and leisure
     swimmers, and those practising swimming up to being able to swim lengths continuously
-    (no lanes).</p><ul><li>Adult &euro;6</li><li>Child &euro;4</li><li>Student &euro;5
-    (with valid ID)</li><li>OAP &euro;3.50</li><li>Under 3 free</li></ul>
+    (no lanes). Adults, children, students (with valid ID) and OAPs each have a price;
+    under 3s swim free.</p><p>Prices are on the <a href="/timetable/grid/">Timetable</a> &mdash; no login needed &mdash; or ask me &lsquo;how much is a public swim?&rsquo;</p>
 - question: What are Lane Swims?
   answer: <p>25m lengths roped off, suitable for proficient swimmers moving continuously
     up and down the pool. Lanes are categorised as Fast (lane 3), Medium (lanes 2
-    &amp; 4) and Slow (lanes 1 &amp; 5).</p><ul><li>Adult &euro;6 (standard rate)</li><li><strong>Early
-    morning lane swims &euro;5</strong> &mdash; a special rate for those sessions
-    only</li><li>Student &euro;5 (with valid ID)</li><li>OAP &euro;3.50</li></ul>
+    &amp; 4) and Slow (lanes 1 &amp; 5). Early morning lane swims have a lower price.</p><p>Prices are on the <a href="/timetable/grid/">Timetable</a> &mdash; no login needed &mdash; or ask me &lsquo;how much is a public swim?&rsquo;</p>
 - question: What are Coached Ladies Lanes?
   answer: <p>These session are&nbsp;suitable for ladies progressing from Advanced
-    lessons, or beginner - advanced lane swimmers improving technique with a coach &euro;7:25&nbsp;</p>
+    lessons, or beginner - advanced lane swimmers improving technique with a coach.</p><p>Prices are on the <a href="/timetable/grid/">Timetable</a> &mdash; no login needed &mdash; or ask me &lsquo;how much is a public swim?&rsquo;</p>
 - question: What are Ladies Lessons / Ladies Coached Widths class?
   answer: '<p>These sessions suit ladies learning and improving technique, from Beginner
-    to Advanced level. &euro;7.25.</p><p><em>Please note: the Ladies Coached Widths
+    to Advanced level.</p><p>Prices are on the <a href="/timetable/grid/">Timetable</a> &mdash; no login needed &mdash; or ask me &lsquo;how much is a public swim?&rsquo;</p><p><em>Please note: the Ladies Coached Widths
     class does not run during July and August, so it will not appear on the timetable
     then.</em></p>'
 - question: What are Coached Lanes?
   answer: "<p>Coached Lanes are suitable for all those ages 13+ - lane swim for those\
     \ progressing from children&rsquo;s lengths classes/teens continuing to swim,\
-    \ progression from adult lessons, beginner triathletes&nbsp;</p>\r\n\r\n<p>Adult\
-    \ &euro;7:25 / Teen &euro;5&nbsp;</p>"
+    \ progression from adult lessons, beginner triathletes.</p><p>Prices are on the <a href=\"/timetable/grid/\">Timetable</a> &mdash; no login needed &mdash; or ask me &lsquo;how much is a public swim?&rsquo;</p>"
 - question: What are Masters sessions?
   answer: <p>The next step up from Coached Lanes. Suits 18+, competent swimmers capable
     of a structured training session, those progressing from coached sessions, ex-competitive
-    swimmers, triathletes, open water swimmers, or those training for an event &euro;7:25&nbsp;</p>
+    swimmers, triathletes, open water swimmers, or those training for an event.</p><p>Prices are on the <a href="/timetable/grid/">Timetable</a> &mdash; no login needed &mdash; or ask me &lsquo;how much is a public swim?&rsquo;</p>
     <p>Masters is open to any adult at an advanced lane swimming level &mdash; it is
     not a club. It is a coached session, and swimmers work off a swim set. Some of
     those who attend are part of the Templeogue Swim Club masters; please contact

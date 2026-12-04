@@ -148,3 +148,93 @@ class CalculateTotalJunkTests(TestCase):
         for value in ("1e30", "-1", "abc", "999999"):
             response = self.client.post(reverse("swims:calculate_total"), {"quantity_1": value})
             self.assertEqual(response.status_code, 200, value)
+
+
+class PublicSwimPricesTests(TestCase):
+    """Dec 2026: a visitor asked SplashBot three times what a public swim costs
+    and never got a price. Stock FAQ answers won (with €6 adults, when checkout
+    charged €7), the model gave lesson prices, and the site showed swim prices
+    only on the booking page, behind a login. Prices now come from PriceVariant
+    everywhere: the timetable for anyone, and the bot's prompt."""
+
+    @classmethod
+    def setUpTestData(cls):
+        public = PublicSwimCategory.objects.create(name="Public Swim", slug="public-swim")
+        lanes = PublicSwimCategory.objects.create(name="Morning Lanes", slug="morning-lanes")
+        cls.sat = PublicSwimProduct.objects.create(category=public, day_of_week=5, start_time=time(13, 15),
+                                                   end_time=time(14, 15), num_places=50, available=True)
+        sun = PublicSwimProduct.objects.create(category=public, day_of_week=6, start_time=time(14, 0),
+                                               end_time=time(15, 0), num_places=50, available=True)
+        mon = PublicSwimProduct.objects.create(category=lanes, day_of_week=0, start_time=time(7, 15),
+                                               end_time=time(8, 15), num_places=25, available=True)
+        for product in (cls.sat, sun):
+            for variant, price in (("Infant", "0"), ("OAP", "4"), ("Adult", "7"), ("Child", "4.75"),
+                                   ("Student", "5.75")):
+                PriceVariant.objects.create(product=product, variant=variant, price=price)
+        PriceVariant.objects.create(product=mon, variant="Adult", price="5.75")
+        PriceVariant.objects.create(product=mon, variant="OAP", price="4")
+
+    PUBLIC = "Adult €7 · Child €4.75 · Student €5.75 · OAP €4 · Under 3s free"
+
+    def test_price_list_has_one_row_per_kind_of_swim_public_first(self):
+        from swims.prices import swim_price_list
+
+        self.assertEqual(swim_price_list(), [
+            {"name": "Public Swim", "prices": self.PUBLIC},
+            {"name": "Morning Lanes", "prices": "Adult €5.75 · OAP €4"},
+        ])
+
+    def test_a_session_priced_differently_gets_its_own_row(self):
+        from swims.prices import swim_price_list
+
+        self.sat.price_variants.filter(variant="Adult").update(price="8")
+        names = [r["name"] for r in swim_price_list()]
+        self.assertIn("Public Swim (Saturday 13:15)", names)
+        self.assertIn("Public Swim (Sunday 14:00)", names)
+
+    def test_timetable_shows_prices_without_a_login(self):
+        html = self.client.get(reverse("timetable:timetable_grid")).content.decode()
+        self.assertIn('id="swim-prices"', html)
+        self.assertIn(self.PUBLIC, html)
+
+    def test_timetable_sessions_carry_their_prices(self):
+        from datetime import date, timedelta
+
+        monday = date.today() - timedelta(days=date.today().weekday())
+        events = self.client.get(reverse("timetable:public_timetable"), {"start": monday.isoformat()}).json()["events"]
+        self.assertEqual({e["title"]: e["prices"] for e in events}["Public Swim"], self.PUBLIC)
+
+    def _ask_bot(self, message, faq_result):
+        import json
+        from unittest.mock import patch
+
+        from chatbot.helpers import faq as faq_helper, moderation
+
+        with patch("chatbot.helpers.moderation.check", return_value=moderation.ModerationResult(flagged=False)), \
+                patch("chatbot.views.faq_helper.match_faq", return_value=faq_result), \
+                patch("chatbot.views.ask_openai", return_value=("Adults €7.", None)) as ask:
+            self.client.post(reverse("chatbot:public-swim-chat"), data=json.dumps({"message": message}),
+                             content_type="application/json")
+        return ask
+
+    def test_the_real_price_questions_reach_the_model_with_swim_prices(self):
+        from chatbot.helpers import faq as faq_helper
+
+        # Each of these got a stock FAQ answer with no price in it.
+        hedged = faq_helper.FAQResult(faq_helper.HEDGED, answer="<p>Book online.</p>", score=0.71)
+        for question in ("How much is a public swim session and can I purchase a membership or multi pack?",
+                         "What are prices for public swim sessions",
+                         "What are the prices they’re not displaying without a log in"):
+            with self.subTest(question):
+                ask = self._ask_bot(question, hedged)
+                self.assertTrue(ask.called)
+                messages = ask.call_args.args[0]
+                self.assertIn(f"- **Public Swim**: {self.PUBLIC}", messages[1]["content"])
+                self.assertIn("give the swim prices", messages[0]["content"])
+
+    def test_costume_is_not_a_price_question(self):
+        from chatbot.views import _needs_live_data
+
+        self.assertFalse(_needs_live_data("do i need a swimming costume"))
+        self.assertTrue(_needs_live_data("what does it cost"))
+        self.assertTrue(_needs_live_data("is it €7"))

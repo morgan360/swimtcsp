@@ -1,5 +1,5 @@
-"""The 12-month calendar customers see: when lessons start, when rebooking and
-booking open, and when the pool or lessons are off.
+"""The 12-month calendar customers see: when lessons start, when rebooking
+opens and closes, when booking opens, and when the pool or lessons are off.
 
 Deliberately little else. The old FullCalendar view showed term bars from the
 1st to the last of the month, school terms and the booking pause, and Esther hid
@@ -16,11 +16,13 @@ from .closures import CLOSURE_LABELS, closure_for, closures_between
 from .models import CalendarEvent
 
 LESSONS_START, REBOOKING, BOOKING = 'start', 'rebooking', 'booking'
+REBOOKING_CLOSES = 'rebooking-closes'
 CLOSED, PARTIAL = 'closed', 'partial'  # whole pool / only lessons or only swims
 
 LEGEND = [
     (LESSONS_START, 'Lessons start'),
     (REBOOKING, 'Rebooking opens (current members)'),
+    (REBOOKING_CLOSES, 'Last day of rebooking'),
     (BOOKING, 'Booking opens to everyone'),
     (CLOSED, 'Pool closed'),
     (PARTIAL, 'No lessons or no public swims'),
@@ -74,8 +76,12 @@ def year_calendar(today, months=12):
     events = []  # (first day, last day, kind, label)
     for term in Term.objects.filter(start_date__isnull=False).order_by('start_date'):
         lessons_start = first_lesson_day(term, lesson_days, closures)
+        # Rebooking ends the day before the pause. Without a pause it runs into
+        # general booking, and the booking flag already marks that day.
+        rebooking_ends = term.pause_date - timedelta(days=1) if term.pause_date else None
         for day, kind, label in ((lessons_start, LESSONS_START, 'Lessons start'),
                                  (term.rebooking_date, REBOOKING, 'Rebooking opens for current members'),
+                                 (rebooking_ends, REBOOKING_CLOSES, 'Last day of rebooking for current members'),
                                  (term.booking_date, BOOKING, 'Booking opens to everyone')):
             if day and start <= day <= end:
                 events.append((day, day, kind, label))
@@ -112,7 +118,8 @@ def year_calendar(today, months=12):
 
 # One or two words per flag on the Live Dashboard's year strip; the legend
 # under it says what each colour means.
-FLAG_TEXT = {LESSONS_START: 'Lessons', REBOOKING: 'Rebooking', BOOKING: 'Booking', CLOSED: 'Closed'}
+FLAG_TEXT = {LESSONS_START: 'Lessons', REBOOKING: 'Rebooking', REBOOKING_CLOSES: 'Rebook ends',
+             BOOKING: 'Booking', CLOSED: 'Closed'}
 PARTIAL_TEXT = {'No lessons': 'No lessons', 'No public swims': 'No swims'}
 
 

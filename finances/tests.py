@@ -278,6 +278,17 @@ class DashboardTests(TestCase):
         self.assertIn("2 calendar", tiles["Timetable views"]["hint"])
         self.assertEqual(tiles["Book clicks"]["today"], 4)
         self.assertIn("3 from the timetable, 1 from the homepage", tiles["Book clicks"]["hint"])
+        self.assertEqual(tiles["Calendar views"]["today"], 2)
+
+    def test_faq_views_tile(self):
+        from timetable.models import PageVisit
+
+        today = timezone.localdate()
+        PageVisit.objects.create(date=today, page=PageVisit.FAQ_SWIMS, count=5)
+        PageVisit.objects.create(date=today, page=PageVisit.FAQ_LESSONS, count=2)
+        tile = {t["label"]: t for t in self.get().context["tiles"]}["FAQ views"]
+        self.assertEqual(tile["today"], 7)
+        self.assertIn("5 public swims, 2 lessons", tile["hint"])
 
     def test_every_dial_and_tile_is_in_a_section(self):
         context = self.get().context

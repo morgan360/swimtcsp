@@ -376,6 +376,17 @@ class TimetableVisitTests(ClosureFixtures, TestCase):
 
         self.assertEqual(list(PageVisit.objects.values_list("page", "count")), [("tab:calendar", 1)])
 
+    def test_faq_pings_count_known_faqs_only(self):
+        url = reverse("timetable:tab_seen")
+        for faq in ("swims", "lessons", "lessons", "nonsense"):
+            self.client.post(url, {"faq": faq}, HTTP_USER_AGENT=BROWSER)
+        self.assertEqual((self.count("faq:swims"), self.count("faq:lessons")), (1, 2))
+
+    def test_faq_buttons_ping_when_opened(self):
+        page = self.client.get(reverse("timetable:timetable_grid"), HTTP_USER_AGENT=BROWSER).content.decode()
+        self.assertIn("recordFaq('swims')", page)
+        self.assertIn("recordFaq('lessons')", page)
+
     def test_book_click_is_counted_then_goes_to_the_booking_page(self):
         product = self.swims[self.today.weekday()]
         response = self.client.get(reverse("timetable:book_swim", args=[product.id]) + "?via=home",

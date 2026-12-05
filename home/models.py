@@ -1,6 +1,16 @@
+import re
+
+import bleach
 from ckeditor.fields import RichTextField
 from django.db import models
 from django.utils import timezone
+
+
+# Titles that say nothing; Esther tends to put the real headline as the body's
+# first, bold line instead.
+GENERIC_TITLES = {"latest news", "news", "notice", "update", "updates", "announcement"}
+FIRST_BLOCK = re.compile(r"^\s*<(div|p|h[1-6])\b[^>]*>(.*?)</\1>", re.S | re.I)
+NOTICE_TAGS = ["p", "strong", "b", "em", "i", "a", "ul", "ol", "li", "br"]
 
 
 class Announcement(models.Model):
@@ -39,6 +49,21 @@ class Announcement(models.Model):
         # during Irish Summer Time a UTC date would roll the notice over an
         # hour early.
         return self.expires_on is not None and self.expires_on < timezone.localdate()
+
+    def display(self):
+        """(headline, body HTML) for the homepage card. The editor's inline
+        styles (grey boxes, coloured text) are dropped so the card always looks
+        like the site, and email addresses become links. A generic title gives
+        way to a short first line of the body."""
+        headline, body = self.title, self.body or ""
+        first = FIRST_BLOCK.match(body)
+        if first and self.title.strip().lower() in GENERIC_TITLES:
+            text = bleach.clean(first.group(2), tags=[], strip=True).strip()
+            if text and len(text) < 100:
+                headline, body = text, body[first.end():]
+        body = bleach.clean(body, tags=NOTICE_TAGS, attributes={"a": ["href", "title"]}, strip=True)
+        body = bleach.linkify(body, parse_email=True)
+        return headline, body.strip()
 
     @classmethod
     def current(cls):

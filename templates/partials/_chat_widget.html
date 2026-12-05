@@ -20,9 +20,13 @@ standalone chat pages override {% block chat_widget %} to leave this out.
        hidden
        class="rounded-2xl bg-white shadow-2xl border border-gray-200 overflow-hidden flex flex-col">
 
-    <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-3 flex items-center justify-between">
-      <h2 class="text-white font-semibold flex items-center gap-2 text-sm">
-        <span aria-hidden="true">💬</span> Chat with SplashBot
+    <div class="splash-header px-4 py-3 flex items-center justify-between">
+      <h2 class="text-white flex items-center gap-3 text-sm">
+        <span class="splash-avatar" aria-hidden="true">🐬</span>
+        <span class="flex flex-col leading-tight">
+          <span class="font-semibold">SplashBot</span>
+          <span class="splash-subtitle">Usually answers in seconds</span>
+        </span>
       </h2>
       <button type="button" id="chat-panel-close"
               class="text-white/90 hover:text-white text-xl leading-none px-2 rounded focus:outline-none focus:ring-2"
@@ -41,15 +45,21 @@ standalone chat pages override {% block chat_widget %} to leave this out.
           <strong>SplashBot:</strong> Hi! I'm <strong>SplashBot</strong> 🐬<br>
           Ask me about swim times, prices, lockers, booking, or anything about your visit.
         </div>
+        <div id="chat-chips" class="flex flex-wrap gap-2" aria-label="Example questions">
+          <button type="button" class="splash-chip" data-q="How much is a public swim?">💶 Swim prices</button>
+          <button type="button" class="splash-chip" data-q="Is the pool open today?">🕒 Open today?</button>
+          <button type="button" class="splash-chip" data-q="When does rebooking open?">🔁 Rebooking dates</button>
+          <button type="button" class="splash-chip" data-q="Do I need a swim hat?">🧢 Swim hats</button>
+        </div>
       </div>
 
       <div class="flex gap-2">
         <label for="chat-input" class="sr-only">Your question</label>
         <input type="text" id="chat-input"
                placeholder="e.g. Do I need a swim hat?"
-               class="flex-1 min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+               class="flex-1 min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
         <button type="button" id="chat-send"
-                class="bg-red-700 hover:bg-red-800 text-white px-4 py-2 rounded-lg text-sm flex items-center justify-center transition">
+                class="splash-send text-white px-4 py-2 rounded-lg text-sm flex items-center justify-center transition">
           <span id="send-text">Send</span>
           <div id="send-spinner" class="hidden animate-spin rounded-full h-4 w-4 border-b-2 border-white ml-2"></div>
         </button>
@@ -58,7 +68,7 @@ standalone chat pages override {% block chat_widget %} to leave this out.
   </div>
 
   <!-- Launcher -->
-  <div class="flex items-center gap-2">
+  <div class="splash-launcher-row flex items-center gap-2">
     <button id="chatbot-dismiss" type="button"
             class="bg-gray-700/90 hover:bg-gray-800 text-white rounded-full w-8 h-8 flex items-center justify-center shadow-md"
             aria-label="Hide chat for this session" title="Hide until you close the tab">
@@ -68,16 +78,17 @@ standalone chat pages override {% block chat_widget %} to leave this out.
     <button id="chat-toggle" type="button"
             aria-expanded="false"
             aria-controls="chat-panel"
-            class="bg-red-600 hover:bg-red-700 text-white rounded-full p-4 shadow-lg flex items-center justify-center w-14 h-14"
-            aria-label="Open chat" title="Chat with us">
-      <i class="fas fa-solid fa-comments text-2xl" aria-hidden="true"></i>
+            class="splash-launcher text-white rounded-full shadow-lg flex items-center justify-center w-16 h-16"
+            aria-label="Open chat with SplashBot" title="Chat with SplashBot">
+      <span class="text-3xl" aria-hidden="true">🐬</span>
     </button>
   </div>
 
-  <p id="chatbot-teaser"
-     class="hidden md:block bg-red-600 text-white rounded-full px-3 py-2 shadow-lg whitespace-nowrap text-left text-xs">
-    Have a question? Ask SplashBot!
-  </p>
+  <button type="button" id="chatbot-teaser"
+     class="splash-teaser hidden md:block text-left text-sm">
+    <span class="font-semibold text-blue-900">Hi! Ask me anything.</span>
+    <span class="block text-gray-600">Try: &ldquo;<span id="chatbot-teaser-q">How much is a public swim?</span>&rdquo;</span>
+  </button>
 </div>
 
 <style>
@@ -109,6 +120,33 @@ standalone chat pages override {% block chat_widget %} to leave this out.
     /* Prices and times arrive as long unbroken runs; without this they would
        push the bubble wider than the panel. */
     overflow-wrap: break-word;
+  }
+
+  /* SplashBot's look: brand blue rather than the red of the About button and
+     the news card, a dolphin face, and a speech bubble with real questions. */
+  .splash-header { background: linear-gradient(135deg, #1d4ed8, #0ea5e9); }
+  .splash-avatar { width: 2.25rem; height: 2.25rem; border-radius: 9999px; background: #fff;
+                   display: inline-flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+  .splash-subtitle { font-size: .7rem; opacity: .85; }
+  .splash-send { background: #1d4ed8; }
+  .splash-send:hover { background: #1e40af; }
+  .splash-chip { font-size: .75rem; padding: .3rem .65rem; border-radius: 9999px; background: #fff;
+                 border: 1px solid #93c5fd; color: #1d4ed8; }
+  .splash-chip:hover { background: #eff6ff; }
+  .splash-launcher { position: relative; background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+                     border: 3px solid #fff; transition: transform .2s; }
+  .splash-launcher:hover { transform: scale(1.06); }
+  .splash-launcher::after { content: ""; position: absolute; inset: -3px; border-radius: 9999px;
+                            box-shadow: 0 0 0 0 rgba(14, 165, 233, .6); animation: splash-pulse 2s ease-out 3; }
+  @keyframes splash-pulse { to { box-shadow: 0 0 0 16px rgba(14, 165, 233, 0); } }
+  .splash-teaser { position: relative; background: #fff; border-radius: 1rem; padding: .6rem .9rem;
+                   box-shadow: 0 10px 25px rgba(0, 0, 0, .18); max-width: 16rem; margin-left: .5rem; }
+  .splash-teaser::before { content: ""; position: absolute; top: -7px; left: 3.4rem; width: 14px; height: 14px;
+                           background: #fff; transform: rotate(45deg); }
+  #chatbot-teaser-q { transition: opacity .3s; }
+  @media (prefers-reduced-motion: reduce) {
+    .splash-launcher::after { animation: none; }
+    .splash-launcher, #chatbot-teaser-q { transition: none; }
   }
 
   @media print {
@@ -149,6 +187,51 @@ standalone chat pages override {% block chat_widget %} to leave this out.
     toggle.addEventListener('click', function () {
       setOpen(!isOpen());
     });
+
+    // The speech bubble opens the chat too.
+    if (teaser) {
+      teaser.addEventListener('click', function () { setOpen(true); });
+    }
+
+    // Example questions: ask with one tap, then get out of the way.
+    var chips = document.getElementById('chat-chips');
+    if (chips) {
+      chips.addEventListener('click', function (event) {
+        var chip = event.target.closest('.splash-chip');
+        var input = document.getElementById('chat-input');
+        var send = document.getElementById('chat-send');
+        if (!chip || !input || !send) return;
+        input.value = chip.dataset.q || chip.textContent.trim();
+        send.click();
+      });
+      var send = document.getElementById('chat-send');
+      if (send) send.addEventListener('click', function () {
+        var typed = document.getElementById('chat-input');
+        if (typed && typed.value.trim()) chips.remove();
+      });
+      var input = document.getElementById('chat-input');
+      if (input) input.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter' && input.value.trim()) chips.remove();
+      });
+    }
+
+    // Rotate the bubble's example question, unless motion is unwelcome.
+    var teaserQ = document.getElementById('chatbot-teaser-q');
+    var questions = ['How much is a public swim?', 'Is the pool open today?',
+                     'When does rebooking open?', 'Do I need a swim hat?'];
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (teaserQ && !reduceMotion) {
+      var q = 0;
+      setInterval(function () {
+        if (isOpen()) return;
+        teaserQ.style.opacity = 0;
+        setTimeout(function () {
+          q = (q + 1) % questions.length;
+          teaserQ.textContent = questions[q];
+          teaserQ.style.opacity = 1;
+        }, 300);
+      }, 5000);
+    }
 
     if (closeBtn) {
       closeBtn.addEventListener('click', function () {

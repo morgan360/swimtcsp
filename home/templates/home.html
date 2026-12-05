@@ -10,6 +10,43 @@
     {# Above the hero, which fills most of the screen: the answer people come for. #}
     {% if pool_today %}{% include "_pool_today.html" %}{% endif %}
 
+    {% if announcement %}
+    {% with notice=announcement.display %}
+    <!-- Home page notice: its own card under "Today", not on the dark hero photo. -->
+    <section class="mx-4 mb-6" aria-labelledby="notice-heading">
+        <div class="home-notice max-w-5xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col sm:flex-row gap-4 p-5 sm:p-6">
+            <div class="shrink-0 w-11 h-11 rounded-full bg-red-50 text-red-600 flex items-center justify-center">
+                <i class="fas fa-bullhorn text-lg" aria-hidden="true"></i>
+            </div>
+            <div class="flex-grow min-w-0">
+                <div class="text-xs font-bold uppercase tracking-wider text-red-600">News</div>
+                <h2 id="notice-heading" class="text-xl sm:text-2xl font-bold text-blue-900 leading-snug">{{ notice.0 }}</h2>
+                {% if notice.1 %}
+                    {# Trusted staff input from the admin, cleaned of inline styles in Announcement.display. #}
+                    <div class="home-notice-body text-gray-700 leading-relaxed mt-2">{{ notice.1|safe }}</div>
+                {% endif %}
+            </div>
+            {% if announcement.link_url and announcement.link_text %}
+            <div class="shrink-0 sm:self-center">
+                <a href="{{ announcement.link_url }}"
+                    class="inline-block text-center px-5 py-2.5 text-sm font-semibold text-white rounded-lg bg-red-600 hover:bg-red-700 transition">
+                    {{ announcement.link_text }} <i class="fas fa-arrow-right ml-1"></i>
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+    <style>
+        /* Plain CSS: the body is editor HTML, so Tailwind can't see its tags. */
+        .home-notice { border-left: 6px solid #dc2626; }
+        .home-notice-body p { margin: 0 0 .4rem; }
+        .home-notice-body p:last-child { margin-bottom: 0; }
+        .home-notice-body ul, .home-notice-body ol { margin: .25rem 0 .4rem 1.25rem; list-style: disc; }
+        .home-notice-body a { color: #1d4ed8; text-decoration: underline; }
+    </style>
+    {% endwith %}
+    {% endif %}
+
     <!-- Hero Section -->
     <section
         class="relative bg-cover bg-center h-[60vh] sm:h-[70vh] md:h-[80vh] w-full shadow-lg overflow-hidden"
@@ -18,32 +55,8 @@
         <!-- Overlay with explicit CSS -->
         <div class="absolute inset-0" style="background-color: rgba(0, 0, 0, 0.7);"></div>
 
-        <!-- Home Page Notice: overlaid on the hero, above the dark overlay -->
-        {% if announcement %}
-        <div class="absolute top-0 left-0 right-0 z-20 px-4 pt-4 sm:pt-6">
-            <div class="max-w-4xl mx-auto bg-black/50 backdrop-blur-md border border-white/20 border-l-4 border-l-red-500 rounded-xl shadow-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 text-left">
-                <div class="bg-gradient-to-r from-red-500 to-red-600 rounded-full shrink-0 w-10 h-10 flex items-center justify-center">
-                    <i class="fas fa-bullhorn text-white" aria-hidden="true"></i>
-                </div>
-                <div class="flex-grow min-w-0">
-                    <h2 class="text-lg sm:text-xl font-bold text-white">{{ announcement.title }}</h2>
-                    {% if announcement.body %}
-                        {# Trusted staff input from the admin, same as chatbot FAQ answers. #}
-                        <div class="text-sm text-white/90 leading-relaxed mt-1">{{ announcement.body|safe }}</div>
-                    {% endif %}
-                </div>
-                {% if announcement.link_url and announcement.link_text %}
-                    <a href="{{ announcement.link_url }}"
-                        class="shrink-0 text-center px-5 py-2.5 text-sm font-semibold text-white rounded-lg bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 transition-all duration-300">
-                        {{ announcement.link_text }}
-                    </a>
-                {% endif %}
-            </div>
-        </div>
-        {% endif %}
-
         <div
-            class="hero-content relative z-10 flex flex-col justify-center items-center h-full text-center text-white px-4{% if announcement %} pt-40 sm:pt-32 md:pt-24{% endif %}">
+            class="hero-content relative z-10 flex flex-col justify-center items-center h-full text-center text-white px-4">
             <!-- Carousel content will be dynamically inserted here -->
             <div class="loading-content">
                 <h2 class="text-4xl font-bold leading-tight mb-4 drop-shadow-lg">

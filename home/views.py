@@ -70,6 +70,7 @@ def info_view(request, section=None):
 def home(request):
     from django.utils import timezone
 
+    from home.booking_status import lesson_booking_status
     from timetable.models import PageVisit
     from timetable.today import at_the_pool
     from timetable.visits import count_visit
@@ -80,6 +81,8 @@ def home(request):
         'announcement': Announcement.current(),
         # "Is the pool open today?" answered on the page people land on.
         'pool_today': at_the_pool(now.date(), now.time()),
+        # Where lesson booking is, as a line at the foot of the Today card.
+        'lesson_status': lesson_booking_status(now.date()),
     })
 
 

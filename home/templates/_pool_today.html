@@ -54,5 +54,29 @@
       {% endif %}
     </div>
     {% endif %}
+
+    {% if lesson_status %}
+    {# Lesson booking phase (home.booking_status): one line, so the page gains no new box. #}
+    <div class="lesson-status lesson-status-{{ lesson_status.kind }} flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-3 text-sm font-medium">
+      <i class="fas {{ lesson_status.icon }}" aria-hidden="true"></i>
+      <span class="flex-1 min-w-[12rem]">{{ lesson_status.text }}</span>
+      {% if lesson_status.link_url %}
+      <a href="{{ lesson_status.link_url }}" class="lesson-status-link inline-flex items-center px-4 py-1.5 rounded-lg font-semibold text-white shadow-sm">
+        {{ lesson_status.link_text }} <i class="fas fa-arrow-right ml-2"></i>
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
   </div>
 </section>
+<style>
+  /* Colours match the year calendar: violet rebooking, green booking. */
+  .lesson-status { border-top: 1px solid #e5e7eb; }
+  .lesson-status-rebooking { background: #f5f3ff; color: #5b21b6; }
+  .lesson-status-rebooking .lesson-status-link { background: #7c3aed; }
+  .lesson-status-paused { background: #fffbeb; color: #92400e; }
+  .lesson-status-open { background: #f0fdf4; color: #166534; }
+  .lesson-status-open .lesson-status-link { background: #16a34a; }
+  .lesson-status-soon { background: #eff6ff; color: #1e40af; }
+  .lesson-status-link:hover { filter: brightness(.92); }
+</style>

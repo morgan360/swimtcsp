@@ -182,3 +182,97 @@ class AnnouncementExpiryTests(TestCase):
     def test_expired_but_inactive_is_still_just_hidden(self):
         self.make(expires_on=self.today - timedelta(days=1), is_active=False)
         self.assertIsNone(Announcement.current())
+
+
+class NoticeDisplayTests(TestCase):
+    """The notice card: the editor's grey box and colours go, a generic title
+    gives way to the body's short first line, and emails become links."""
+
+    LIVE_BODY = ('<div style="background:#eeeeee; border:1px solid #cccccc; padding:5px 10px">'
+                 '<span style="color:#2980b9"><strong>Swimming Lessons January Term</strong></span></div>\n\n'
+                 '<p>Rebooking is NOW OPEN until Sunday Dec 6th</p>\n\n'
+                 '<p>email swimming@tcsp.ie to be added to our mailing list</p>')
+
+    def test_generic_title_takes_the_first_line_as_headline(self):
+        headline, body = Announcement(title="Latest News", body=self.LIVE_BODY).display()
+        self.assertEqual(headline, "Swimming Lessons January Term")
+        self.assertNotIn("Swimming Lessons January Term", body)
+        self.assertNotIn("style=", body)
+        self.assertIn('<a href="mailto:swimming@tcsp.ie">swimming@tcsp.ie</a>', body)
+
+    def test_a_real_title_is_kept(self):
+        headline, body = Announcement(title="Pool closed Saturday", body=self.LIVE_BODY).display()
+        self.assertEqual(headline, "Pool closed Saturday")
+        self.assertIn("Swimming Lessons January Term", body)
+
+    def test_plain_text_body(self):
+        self.assertEqual(Announcement(title="News", body="Places fill fast.").display(),
+                         ("News", "Places fill fast."))
+
+    def test_card_comes_after_the_today_card_not_on_the_photo(self):
+        Announcement.objects.create(title="Latest News", body=self.LIVE_BODY, is_active=True)
+        html = self.client.get(reverse("home")).content.decode()
+        self.assertIn("Swimming Lessons January Term", html)
+        self.assertLess(html.index('id="notice-heading"'), html.index("<!-- Hero Section -->"))
+        self.assertNotIn("#eeeeee", html)
+
+
+class LessonBookingStatusTests(TestCase):
+    """The lesson booking line at the foot of the Today card."""
+
+    def setUp(self):
+        from datetime import date
+
+        from lessons_bookings.models import Term
+
+        self.term = Term.objects.create(start_date=date(2026, 10, 5), end_date=date(2026, 12, 31),
+                                        rebooking_date=date(2026, 11, 16), pause_date=date(2026, 12, 7),
+                                        booking_date=date(2026, 12, 10))
+        Term.objects.create(start_date=date(2027, 1, 1), end_date=date(2027, 3, 31))
+
+    def status(self, day):
+        from datetime import date
+
+        from home.booking_status import lesson_booking_status
+
+        return lesson_booking_status(date(2026, *day))
+
+    def test_far_before_rebooking_says_nothing(self):
+        self.assertIsNone(self.status((10, 20)))
+
+    def test_rebooking_soon(self):
+        s = self.status((11, 5))
+        self.assertEqual(s["kind"], "soon")
+        self.assertIn("opens for current members on Mon 16 Nov", s["text"])
+
+    def test_rebooking_ends_the_day_before_the_pause(self):
+        s = self.status((12, 5))
+        self.assertEqual(s["kind"], "rebooking")
+        self.assertEqual(s["text"], "Lessons: rebooking for the January term is open for current members "
+                                    "until Sun 6 Dec · open to everyone from Thu 10 Dec")
+        self.assertEqual(s["link_text"], "Rebook")
+
+    def test_without_a_pause_rebooking_runs_to_booking(self):
+        self.term.pause_date = None
+        self.term.save()
+        self.assertIn("until Wed 9 Dec", self.status((12, 8))["text"])
+
+    def test_pause(self):
+        s = self.status((12, 8))
+        self.assertEqual(s["kind"], "paused")
+        self.assertIn("booking opens to everyone on Thu 10 Dec", s["text"])
+
+    def test_open(self):
+        s = self.status((12, 15))
+        self.assertEqual((s["kind"], s["link_text"]), ("open", "Book"))
+        self.assertIn("for the January term", s["text"])
+
+
+class SplashBotWidgetTests(TestCase):
+    def test_widget_has_example_question_chips(self):
+        html = self.client.get(reverse("home")).content.decode()
+        self.assertIn('id="chat-chips"', html)
+        self.assertIn('data-q="How much is a public swim?"', html)
+        # chat.js binds to these ids.
+        for element_id in ("chat-container", "chat-log", "chat-input", "chat-send", "send-text", "send-spinner"):
+            self.assertIn(f'id="{element_id}"', html)

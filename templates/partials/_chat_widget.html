@@ -79,9 +79,9 @@ standalone chat pages override {% block chat_widget %} to leave this out.
   </button>
 
   <div id="chatbot-teaser" class="splash-teaser-wrap hidden md:block">
-    <button type="button" id="chatbot-teaser-open" class="splash-teaser text-left">
-      <span class="font-semibold text-blue-900">Hi! Ask me anything.</span>
-      <span class="block text-gray-600">Try: &ldquo;<span id="chatbot-teaser-q">How much is a public swim?</span>&rdquo;</span>
+    <button type="button" id="chatbot-teaser-open" class="splash-teaser text-left" aria-label="Open chat with SplashBot">
+      <span class="splash-bubble">Hi! I&rsquo;m SplashBot 👋 Got a question?</span>
+      <span class="splash-bubble">Prices, times, booking&hellip;</span>
     </button>
     <button id="chatbot-dismiss" type="button" class="splash-teaser-close"
             aria-label="Close this message" title="Close this message">&times;</button>
@@ -139,18 +139,33 @@ standalone chat pages override {% block chat_widget %} to leave this out.
                             box-shadow: 0 0 0 0 rgba(14, 165, 233, .6); animation: splash-pulse 2s ease-out 3; }
   @keyframes splash-pulse { to { box-shadow: 0 0 0 16px rgba(14, 165, 233, 0); } }
   .splash-teaser-wrap { position: relative; }
-  .splash-teaser { position: relative; background: #fff; border-radius: 1rem; padding: .7rem 1.6rem .7rem 1rem;
-                   box-shadow: 0 10px 25px rgba(0, 0, 0, .18); width: 18.5rem; font-size: .95rem; }
+  /* The message as two chat bubbles, the first with a tail up to the dolphin. */
+  .splash-teaser { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem;
+                   background: none; padding: 0; }
+  .splash-bubble { position: relative; background: #fff; color: #1e3a8a; font-size: .95rem; line-height: 1.35;
+                   padding: .55rem .9rem; border-radius: 1.1rem; border-top-left-radius: .35rem;
+                   box-shadow: 0 6px 18px rgba(0, 0, 0, .18); white-space: nowrap; }
+  .splash-bubble:first-child { font-weight: 600; }
+  .splash-bubble:first-child::before { content: ""; position: absolute; top: -6px; left: 1.6rem; width: 12px;
+                                       height: 12px; background: #fff; transform: rotate(45deg); }
+  .splash-teaser:hover .splash-bubble { background: #eff6ff; }
+  .splash-teaser:hover .splash-bubble:first-child::before { background: #eff6ff; }
   .splash-teaser-close { position: absolute; top: -.55rem; right: -.55rem; width: 1.6rem; height: 1.6rem;
                          border-radius: 9999px; background: #374151; color: #fff; font-size: 1rem; line-height: 1;
                          box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
   .splash-teaser-close:hover { background: #111827; }
-  .splash-teaser::before { content: ""; position: absolute; top: -7px; left: 1.9rem; width: 14px; height: 14px;
-                           background: #fff; transform: rotate(45deg); }
-  #chatbot-teaser-q { transition: opacity .3s; }
+  /* A gentle bounce: two small hops, then a rest, so it catches the eye without nagging. */
+  .splash-launcher-face { display: inline-block; animation: splash-bounce 4s ease-in-out infinite; }
+  @keyframes splash-bounce {
+    0%, 30%, 100% { transform: translateY(0); }
+    8% { transform: translateY(-7px) rotate(-6deg); }
+    16% { transform: translateY(0); }
+    23% { transform: translateY(-4px) rotate(4deg); }
+  }
   @media (prefers-reduced-motion: reduce) {
     .splash-launcher::after { animation: none; }
-    .splash-launcher, #chatbot-teaser-q { transition: none; }
+    .splash-launcher { transition: none; }
+    .splash-launcher-face { animation: none; }
   }
 
   @media print {
@@ -227,23 +242,6 @@ standalone chat pages override {% block chat_widget %} to leave this out.
       });
     }
 
-    // Rotate the bubble's example question, unless motion is unwelcome.
-    var teaserQ = document.getElementById('chatbot-teaser-q');
-    var questions = ['How much is a public swim?', 'Is the pool open today?',
-                     'When does rebooking open?', 'Do I need a swim hat?'];
-    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (teaserQ && !reduceMotion) {
-      var q = 0;
-      setInterval(function () {
-        if (isOpen()) return;
-        teaserQ.style.opacity = 0;
-        setTimeout(function () {
-          q = (q + 1) % questions.length;
-          teaserQ.textContent = questions[q];
-          teaserQ.style.opacity = 1;
-        }, 300);
-      }, 5000);
-    }
 
     if (closeBtn) {
       closeBtn.addEventListener('click', function () {

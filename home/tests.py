@@ -276,3 +276,11 @@ class SplashBotWidgetTests(TestCase):
         # chat.js binds to these ids.
         for element_id in ("chat-container", "chat-log", "chat-input", "chat-send", "send-text", "send-spinner"):
             self.assertIn(f'id="{element_id}"', html)
+
+
+class SplashBotLauncherTests(TestCase):
+    def test_no_template_comment_leaks_and_the_x_only_closes_the_bubble(self):
+        html = self.client.get(reverse("home")).content.decode()
+        self.assertNotIn("{#", html)
+        self.assertNotIn("chatbotDismissed", html)  # the old hide-everything switch
+        self.assertIn('id="chatbot-dismiss" type="button" class="splash-teaser-close"', html)

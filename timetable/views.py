@@ -26,7 +26,11 @@ def timetable_grid(request):
 @csrf_exempt
 @require_POST
 def tab_seen(request):
-    count_visit(request, f"tab:{request.POST.get('tab', '')}")
+    # The FAQ pop-ups ping here too, with faq= rather than tab=.
+    if 'faq' in request.POST:
+        count_visit(request, f"faq:{request.POST.get('faq', '')}")
+    else:
+        count_visit(request, f"tab:{request.POST.get('tab', '')}")
     return HttpResponse(status=204)
 
 

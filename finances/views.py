@@ -1547,7 +1547,7 @@ DASHBOARD_SECTIONS = [
     ('security', 'Security', ('staff_2fa', 'guardian_2fa', 'guardian_email'),
      ('Customers logged in', 'Chat messages refused', 'Attackers blocked')),
     ('operations', 'Operations', ('swims', 'attendance'),
-     ('Swim check-ins', 'Timetable views', 'Homepage views', 'Book clicks')),
+     ('Swim check-ins', 'Timetable views', 'Homepage views', 'Book clicks', 'Calendar views', 'FAQ views')),
     ('admin', 'Admin', (),
      ('Customers active', 'Managers active', 'Other staff active', 'AI chat questions', 'Live Dashboard opens')),
     ('finance', 'Finance', (), ('Revenue', 'Paid orders')),
@@ -1834,6 +1834,11 @@ def live_dashboard(request, template_name='admin/financeadmin/dashboard.html'):
         tile('Book clicks', visits(PageVisit.BOOK_TIMETABLE, PageVisit.BOOK_HOME),
              hint=(f"This week: {visit_totals([PageVisit.BOOK_TIMETABLE], week_start, week_end)} from the "
                    f"timetable, {visit_totals([PageVisit.BOOK_HOME], week_start, week_end)} from the homepage")),
+        tile('Calendar views', visits(PageVisit.TAB_CALENDAR), hint="The timetable's 12-month calendar tab"),
+        tile('FAQ views', visits(PageVisit.FAQ_SWIMS, PageVisit.FAQ_LESSONS),
+             hint=(f"This week: {visit_totals([PageVisit.FAQ_SWIMS], week_start, week_end)} public swims, "
+                   f"{visit_totals([PageVisit.FAQ_LESSONS], week_start, week_end)} lessons. "
+                   "FAQ pop-ups on the timetable")),
     ]
 
     chats = ChatbotQuery.objects.all()

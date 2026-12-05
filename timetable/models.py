@@ -54,6 +54,7 @@ class PageVisit(models.Model):
     HOME, TIMETABLE = 'home', 'timetable'
     TAB_SWIMS, TAB_LESSONS, TAB_CALENDAR = 'tab:swims', 'tab:lessons', 'tab:calendar'
     BOOK_TIMETABLE, BOOK_HOME = 'book:timetable', 'book:home'
+    FAQ_SWIMS, FAQ_LESSONS = 'faq:swims', 'faq:lessons'
     PAGE_CHOICES = [
         (HOME, 'Homepage'),
         (TIMETABLE, 'Timetable page'),
@@ -62,6 +63,8 @@ class PageVisit(models.Model):
         (TAB_CALENDAR, 'Timetable: calendar tab'),
         (BOOK_TIMETABLE, 'Book clicked on the timetable'),
         (BOOK_HOME, 'Book clicked on the homepage card'),
+        (FAQ_SWIMS, 'Timetable: public swims FAQs opened'),
+        (FAQ_LESSONS, 'Timetable: lessons FAQs opened'),
     ]
 
     date = models.DateField(db_index=True)

@@ -150,6 +150,15 @@ function timetableApp() {
             } catch (e) { /* counting is optional */ }
         },
 
+        // The FAQ pop-ups: which one was opened, counted the same way.
+        recordFaq(which) {
+            try {
+                const form = new FormData();
+                form.append('faq', which);
+                navigator.sendBeacon('/timetable/seen/', form);
+            } catch (e) { /* counting is optional */ }
+        },
+
         switchTab(tab) {
             if (tab !== this.currentTab) this.recordTab(tab);
             this.currentTab = tab;

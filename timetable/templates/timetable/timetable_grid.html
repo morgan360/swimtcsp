@@ -218,7 +218,7 @@
                     </a>
 
                     <!-- FAQ Button -->
-                    <button @click="openSwimsFaqModal = true"
+                    <button @click="openSwimsFaqModal = true; recordFaq('swims')"
                         class="inline-flex items-center space-x-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white px-6 py-3 rounded-lg shadow-md transition-all duration-200 transform hover:scale-105 ml-1 mr-1">
                         <i class="fas fa-question-circle"></i>
                         <span>Public Swims FAQs</span>
@@ -357,7 +357,7 @@
                         Swimling Dashboard
                     </a>
 
-                    <button @click="openFaqModal = true"
+                    <button @click="openFaqModal = true; recordFaq('lessons')"
                         class="inline-flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-6 py-3 rounded-lg shadow-md transition-all duration-200 transform hover:scale-105 mt-2  ml-1 mr-1">
                         <i class="fas fa-question-circle"></i>
                         <span>Lessons FAQs</span>

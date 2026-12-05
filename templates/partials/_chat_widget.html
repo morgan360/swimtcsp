@@ -68,27 +68,24 @@ standalone chat pages override {% block chat_widget %} to leave this out.
   </div>
 
   <!-- Launcher -->
-  <div class="splash-launcher-row flex items-center gap-2">
-    <button id="chatbot-dismiss" type="button"
-            class="bg-gray-700/90 hover:bg-gray-800 text-white rounded-full w-8 h-8 flex items-center justify-center shadow-md"
-            aria-label="Hide chat for this session" title="Hide until you close the tab">
-      &times;
-    </button>
-
-    <button id="chat-toggle" type="button"
-            aria-expanded="false"
-            aria-controls="chat-panel"
-            class="splash-launcher text-white rounded-full shadow-lg flex items-center justify-center w-16 h-16"
-            aria-label="Open chat with SplashBot" title="Chat with SplashBot">
-      <span class="text-3xl" aria-hidden="true">🐬</span>
-    </button>
-  </div>
-
-  <button type="button" id="chatbot-teaser"
-     class="splash-teaser hidden md:block text-left text-sm">
-    <span class="font-semibold text-blue-900">Hi! Ask me anything.</span>
-    <span class="block text-gray-600">Try: &ldquo;<span id="chatbot-teaser-q">How much is a public swim?</span>&rdquo;</span>
+  {% comment %}The launcher always stays: its X used to hide the whole widget for the
+     session, with no way back. Now the X only closes the speech bubble.{% endcomment %}
+  <button id="chat-toggle" type="button"
+          aria-expanded="false"
+          aria-controls="chat-panel"
+          class="splash-launcher text-white rounded-full shadow-lg flex items-center justify-center"
+          aria-label="Open chat with SplashBot" title="Chat with SplashBot">
+    <span class="splash-launcher-face" aria-hidden="true">🐬</span>
   </button>
+
+  <div id="chatbot-teaser" class="splash-teaser-wrap hidden md:block">
+    <button type="button" id="chatbot-teaser-open" class="splash-teaser text-left">
+      <span class="font-semibold text-blue-900">Hi! Ask me anything.</span>
+      <span class="block text-gray-600">Try: &ldquo;<span id="chatbot-teaser-q">How much is a public swim?</span>&rdquo;</span>
+    </button>
+    <button id="chatbot-dismiss" type="button" class="splash-teaser-close"
+            aria-label="Close this message" title="Close this message">&times;</button>
+  </div>
 </div>
 
 <style>
@@ -134,14 +131,21 @@ standalone chat pages override {% block chat_widget %} to leave this out.
                  border: 1px solid #93c5fd; color: #1d4ed8; }
   .splash-chip:hover { background: #eff6ff; }
   .splash-launcher { position: relative; background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
-                     border: 3px solid #fff; transition: transform .2s; }
+                     border: 3px solid #fff; transition: transform .2s; width: 4.75rem; height: 4.75rem; }
+  .splash-launcher-face { font-size: 2.6rem; line-height: 1; }
+  .splash-off { display: none !important; }
   .splash-launcher:hover { transform: scale(1.06); }
   .splash-launcher::after { content: ""; position: absolute; inset: -3px; border-radius: 9999px;
                             box-shadow: 0 0 0 0 rgba(14, 165, 233, .6); animation: splash-pulse 2s ease-out 3; }
   @keyframes splash-pulse { to { box-shadow: 0 0 0 16px rgba(14, 165, 233, 0); } }
-  .splash-teaser { position: relative; background: #fff; border-radius: 1rem; padding: .6rem .9rem;
-                   box-shadow: 0 10px 25px rgba(0, 0, 0, .18); max-width: 16rem; margin-left: .5rem; }
-  .splash-teaser::before { content: ""; position: absolute; top: -7px; left: 3.4rem; width: 14px; height: 14px;
+  .splash-teaser-wrap { position: relative; }
+  .splash-teaser { position: relative; background: #fff; border-radius: 1rem; padding: .7rem 1.6rem .7rem 1rem;
+                   box-shadow: 0 10px 25px rgba(0, 0, 0, .18); width: 18.5rem; font-size: .95rem; }
+  .splash-teaser-close { position: absolute; top: -.55rem; right: -.55rem; width: 1.6rem; height: 1.6rem;
+                         border-radius: 9999px; background: #374151; color: #fff; font-size: 1rem; line-height: 1;
+                         box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+  .splash-teaser-close:hover { background: #111827; }
+  .splash-teaser::before { content: ""; position: absolute; top: -7px; left: 1.9rem; width: 14px; height: 14px;
                            background: #fff; transform: rotate(45deg); }
   #chatbot-teaser-q { transition: opacity .3s; }
   @media (prefers-reduced-motion: reduce) {
@@ -165,6 +169,13 @@ standalone chat pages override {% block chat_widget %} to leave this out.
 
     if (!widget || !panel || !toggle) return;
 
+    var teaserClosed = false;
+    try {
+      teaserClosed = sessionStorage.getItem('splashTeaserClosed') === 'true';
+    } catch (e) {
+      // sessionStorage can be unavailable in private modes; keep the bubble.
+    }
+
     function isOpen() {
       return !panel.hidden;
     }
@@ -175,7 +186,7 @@ standalone chat pages override {% block chat_widget %} to leave this out.
       toggle.setAttribute('aria-label', open ? 'Close chat' : 'Open chat');
       // The teaser is a call to action; once the panel is open it is just noise
       // sitting under an open dialog.
-      if (teaser) teaser.classList.toggle('hidden', open);
+      if (teaser) teaser.classList.toggle('splash-off', open || teaserClosed);
       if (open) {
         var input = document.getElementById('chat-input');
         if (input) input.focus();
@@ -189,8 +200,9 @@ standalone chat pages override {% block chat_widget %} to leave this out.
     });
 
     // The speech bubble opens the chat too.
-    if (teaser) {
-      teaser.addEventListener('click', function () { setOpen(true); });
+    var teaserOpen = document.getElementById('chatbot-teaser-open');
+    if (teaserOpen) {
+      teaserOpen.addEventListener('click', function () { setOpen(true); });
     }
 
     // Example questions: ask with one tap, then get out of the way.
@@ -247,27 +259,16 @@ standalone chat pages override {% block chat_widget %} to leave this out.
       }
     });
 
-    // Hide for the session, as before. Kept separate from closing the panel:
-    // this one means "stop offering", not "I am done asking".
-    function hideWidget() {
-      widget.style.display = 'none';
-    }
-
-    try {
-      if (sessionStorage.getItem('chatbotDismissed') === 'true') {
-        hideWidget();
-      }
-    } catch (e) {
-      // sessionStorage can be unavailable in private modes; fail open.
-    }
-
+    // The X closes the speech bubble for the session; the dolphin stays.
+    if (teaserClosed && teaser) teaser.classList.add('splash-off');
     if (dismiss) {
       dismiss.addEventListener('click', function () {
+        teaserClosed = true;
         try {
-          sessionStorage.setItem('chatbotDismissed', 'true');
+          sessionStorage.setItem('splashTeaserClosed', 'true');
         } catch (e) {
         }
-        hideWidget();
+        teaser.classList.add('splash-off');
       });
     }
   })();

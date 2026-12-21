@@ -180,7 +180,7 @@ def is_enabled():
 
 def screening_model():
     """The model used to classify. Small and cheap by design."""
-    return getattr(settings, "CHATBOT_MODERATION_MODEL", "gpt-4o-mini")
+    return getattr(settings, "CHATBOT_MODERATION_MODEL", "gpt-5.4-mini")
 
 
 def check(text):

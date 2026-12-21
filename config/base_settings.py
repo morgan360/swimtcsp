@@ -113,7 +113,7 @@ CHATBOT_MODERATION_ENABLED = config('CHATBOT_MODERATION_ENABLED', default=True, 
 # This model must be one the project is actually allowed to call. It is NOT
 # counted against the spend cap: a spent budget must not be able to switch
 # screening off. The throttle bounds the volume instead.
-CHATBOT_MODERATION_MODEL = config('CHATBOT_MODERATION_MODEL', default='gpt-4o-mini')
+CHATBOT_MODERATION_MODEL = config('CHATBOT_MODERATION_MODEL', default='gpt-5.4-mini')
 
 # Who is told when a message is flagged and refused: one address, or several
 # comma separated. Empty disables alerting; the message is still refused and
